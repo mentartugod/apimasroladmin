@@ -39,99 +39,51 @@ class FinanceController extends Controller
      * Almacena un nuevo registro de finanza
      * 🔥 AHORA REQUIERE user_app_id
      */
+    
     public function store(Request $request)
-    {
-        // Log para debugging
-        Log::info('Store Finance Request:', $request->all());
+{
+    $userId = $request->input('user_app_id');
 
-        // Validación base
-        $baseRules = [
-            'user_app_id' => 'required|exists:user_apps,id', // 🔥 REQUERIDO
-            'type' => 'required|in:income,expense,investment,debt,inventory,costs',
-            'amount' => 'required|numeric|min:0.01',
-            'date' => 'required|date',
-            'description' => 'nullable|string|max:500',
-            'category' => 'nullable|string|max:100',
-        ];
-
-        // Validaciones específicas por tipo
-        $specificRules = [];
-        
-        switch ($request->type) {
-            case 'investment':
-                $specificRules = [
-                    'asset_name' => 'required|string|max:255',
-                    'depreciation_years' => 'nullable|integer|min:1|max:50',
-                ];
-                break;
-                
-            case 'debt':
-                $specificRules = [
-                    'creditor' => 'required|string|max:255',
-                    'interest_rate' => 'nullable|numeric|min:0|max:100',
-                    'due_date' => 'nullable|date|after:date',
-                    'installments' => 'nullable|integer|min:1',
-                    'paid_installments' => 'nullable|integer|min:0',
-                ];
-                break;
-                
-            case 'inventory':
-                $specificRules = [
-                    'product_name' => 'required|string|max:255',
-                    'quantity' => 'required|numeric|min:0',
-                    'unit' => 'required|string|max:50',
-                    'unit_cost' => 'nullable|numeric|min:0',
-                ];
-                break;
-                
-            case 'costs':
-                $specificRules = [
-                    'crop_name' => 'required|string|max:255',
-                    'area' => 'nullable|numeric|min:0',
-                    'production_cycle' => 'nullable|string|max:100',
-                    'cost_per_unit' => 'nullable|numeric|min:0',
-                ];
-                break;
-        }
-
-        $rules = array_merge($baseRules, $specificRules);
-        
-        $validator = Validator::make($request->all(), $rules);
-        
-        if ($validator->fails()) {
-            Log::error('Validation failed:', $validator->errors()->toArray());
-            
-            return response()->json([
-                'success' => false,
-                'message' => 'Error de validación',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
-        try {
-            // 🔥 CREAR CON user_app_id
-            $finance = Finance::create($request->all());
-
-            Log::info('Finance created:', ['id' => $finance->id, 'user_app_id' => $finance->user_app_id]);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Registro creado correctamente',
-                'finance' => $finance
-            ], 201);
-            
-        } catch (\Exception $e) {
-            Log::error('Error creating finance:', [
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            
-            return response()->json([
-                'success' => false,
-                'message' => 'Error al guardar en la base de datos: ' . $e->getMessage()
-            ], 500);
-        }
+    if (!$userId) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Se requiere user_app_id'
+        ], 400);
     }
+
+    $validator = Validator::make($request->all(), [
+        'type' => 'required|in:income,expense,investment,debt,inventory,costs',
+        'amount' => 'required|numeric|min:0.01',
+        'date' => 'required|date',
+        'description' => 'nullable|string|max:500',
+        'category' => 'nullable|string|max:100',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'errors' => $validator->errors()
+        ], 422);
+    }
+
+    $finance = Finance::create([
+        'user_app_id' => $userId,
+        'type' => $request->type,
+        'amount' => $request->amount,
+        'date' => $request->date,
+        'description' => $request->description,
+        'category' => $request->category,
+    ]);
+
+    return response()->json([
+        'success' => true,
+        'finance' => $finance
+    ], 201);
+}
+
+
+
+
     
     /**
      * Actualiza un registro existente
