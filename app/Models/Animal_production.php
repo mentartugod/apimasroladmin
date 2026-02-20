@@ -20,9 +20,9 @@ class Animal_production extends Model
     protected $allowSort = ['id', 'type', 'acquisition_date','quantity'];
 
    
-    public function user_app()
+    public function UserApp()
     {
-        return $this->belongsTo(User_app::class, 'id_user_app');
+        return $this->belongsTo(UserApp::class, 'id_user_app');
     }
 
     public function finance()

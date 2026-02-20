@@ -97,9 +97,9 @@ class Finance extends Model
     /**
      * Relación con usuarios
      */
-    public function user_apps()
+    public function UserApps()
     {
-        return $this->belongsToMany(User_app::class, 'finance_user_app', 'id_finance', 'id_user_app');
+        return $this->belongsToMany(UserApp::class, 'finance_user_app', 'id_finance', 'id_user_app');
     }
 
     /**

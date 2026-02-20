@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('birth_date');
             $table->string('profile_photo')->nullable();
 
+            $table->string('role')->default('user');
+
             $table->timestamps();
             
         });

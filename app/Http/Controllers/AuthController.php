@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
 use App\Http\Controllers\Controller;
-use App\Models\User_app;
+use App\Models\UserApp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -12,7 +12,7 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
-        $user = User_app::create([
+        $user = UserApp::create([
             'name'       => $request->name,
             'email'      => $request->email,
             'password'   => Hash::make($request->password),
@@ -26,23 +26,28 @@ class AuthController extends Controller
     }
 
     public function login(Request $request)
-    {
-        $user = User_app::where('email', $request->email)->first();
+{
+    $user = UserApp::where('email', $request->email)->first();
 
-        if ($user && Hash::check($request->password, $user->password)) {
-            return response()->json([
-                'message' => 'Login exitoso',
-                'user'    => $user,
-            ]);
-        }
+    if ($user && Hash::check($request->password, $user->password)) {
+
+        $token = $user->createToken('mobile-app')->plainTextToken;
 
         return response()->json([
-            'message' => 'Credenciales inválidas',
-        ], 401);
+            'message' => 'Login exitoso',
+            'token'   => $token,
+            'user'    => $user,
+        ]);
     }
+
+    return response()->json([
+        'message' => 'Credenciales inválidas',
+    ], 401);
+}
+
 public function updateProfile(Request $request, $id)
 {
-    $user = User_app::findOrFail($id);
+    $user = UserApp::findOrFail($id);
 
     $request->validate([
         'name' => 'sometimes|string|max:255',
@@ -53,24 +58,21 @@ public function updateProfile(Request $request, $id)
 
     // Subir foto si viene
     if ($request->hasFile('profile_photo')) {
-         $photoName = time() . '_' . $request->file('profile_photo')->getClientOriginalName(); if ($request->hasFile('profile_photo')) {
 
-    $uploadedFileUrl = Cloudinary::upload(
-        $request->file('profile_photo')->getRealPath(),
-        [
-            'folder' => 'AgroFinanzas/profile_photos',
-            'transformation' => [
-                'width' => 300,
-                'height' => 300,
-                'crop' => 'fill'
+        $uploadedFileUrl = Cloudinary::upload(
+            $request->file('profile_photo')->getRealPath(),
+            [
+                'folder' => 'AgroFinanzas/profile_photos',
+                'transformation' => [
+                    'width' => 300,
+                    'height' => 300,
+                    'crop' => 'fill'
+                ]
             ]
-        ]
-    )->getSecurePath();
+        )->getSecurePath();
 
-    $user->profile_photo = $uploadedFileUrl;
-}
- // <-- ¡Añadir subcarpeta!
- }
+        $user->profile_photo = $uploadedFileUrl;
+    }
 
     // actualizar otros campos
     if ($request->name) $user->name = $request->name;

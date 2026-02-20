@@ -19,9 +19,9 @@ class Crop extends Model
 
     protected $allowSort = ['id', 'name', 'sowing_date'];
 
-    public function user_apps()
+    public function UserApps()
     {
-        return $this->belongsToMany(User_app::class, 'crop_user_app', 'id_crop', 'id_user_app');
+        return $this->belongsToMany(UserApp::class, 'crop_user_app', 'id_crop', 'id_user_app');
     }
 
     

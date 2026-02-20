@@ -2,17 +2,22 @@
 
 namespace App\Models;
 
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use App\Traits\ApiScopes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use PhpParser\Node\Stmt\Return_;
+
+// use PhpParser\Node\Stmt\Return_;
 
 
-class User_app extends Model
+class UserApp extends Authenticatable
 {
-    use HasFactory, ApiScopes;
+    use HasApiTokens, HasFactory, Notifiable, ApiScopes;
+
     protected $fillable = [
+    'role',   
     'name',
     'email',
     'password',

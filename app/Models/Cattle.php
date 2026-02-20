@@ -16,7 +16,7 @@ use HasFactory, ApiScopes;
 
     protected $allowFilter = ['id','breed', 'use_milk_meat'];  
 
-    protected $allowSort = ['id', 'breed', '','use_milk_meat'];
+    protected $allowSort = ['id', 'breed','use_milk_meat'];
 
 
 

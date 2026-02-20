@@ -26,7 +26,7 @@ class Recommendation extends Model
 
     public function user()
     {
-        return $this->belongsTo(User_app::class, 'id_user_app');
+        return $this->belongsTo(UserApp::class, 'id_user_app');
     }
 
     // Comentario padre
